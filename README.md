@@ -1,61 +1,117 @@
 # AI Product Catalogue
 
-A small, extensible product catalogue built with React, TypeScript, Node.js and Express. The browser communicates only with the local backend; the backend owns the Fake Store API integration.
+A simple product catalogue website built using React, TypeScript, Node.js and Express.
+
+Users can browse products, search for items, view product details and send enquiries. The frontend connects to the backend, which handles product data and enquiries using the Fake Store API.
 
 ## Requirements
-- Node.js 20+
-- npm 10+
 
-## Run locally
+- Node.js 20 or above
+- npm 10 or above
+
+## How to Run the Project
+
+1. Install the required packages:
+
 ```bash
 npm install
+```
+
+2. Create the environment file:
+
+```bash
 cp server/.env.example server/.env
+```
+
+3. Start the project:
+
+```bash
 npm run dev
 ```
-- Frontend: http://localhost:5173
-- Backend health: http://localhost:4000/api/health
 
-No paid service or account is required. Enquiries are logged to the backend console by default. To send real email, configure SMTP variables in `server/.env` and set `EMAIL_MODE=smtp`.
+Open the frontend:
 
-## Run with Docker
+http://localhost:5173
+
+Backend health check:
+
+http://localhost:4000/api/health
+
+## Docker Setup
+
+You can also run the project using Docker:
+
 ```bash
 docker compose up --build
 ```
-The container runs both applications. For local development, the standard npm workflow above is recommended.
 
-## API
-| Method | Endpoint | Purpose |
+## Main Features
+
+- Display featured products.
+- Browse all available products.
+- Search products by name.
+- Filter products by category.
+- View individual product details.
+- Submit product enquiries.
+- Save enquiries locally.
+- Send enquiry emails when SMTP is configured.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/products/featured` | Five configured featured products |
-| GET | `/api/products` | Product list; supports `search` and `category` |
-| GET | `/api/products/categories` | Category names |
-| GET | `/api/products/categories/:category` | Products in a category |
-| GET | `/api/products/:id` | Product details |
-| POST | `/api/enquiries` | Validate, persist and submit an enquiry |
-| GET | `/api/enquiries` | Inspect locally stored enquiries (PoC only; unauthenticated) |
+| GET | `/api/products/featured` | Get featured products |
+| GET | `/api/products` | Get all products |
+| GET | `/api/products/categories` | Get product categories |
+| GET | `/api/products/categories/:category` | Get products by category |
+| GET | `/api/products/:id` | Get product details |
+| POST | `/api/enquiries` | Submit an enquiry |
+| GET | `/api/enquiries` | View saved enquiries |
 
-## Architecture
-- `client`: presentation, routing and typed API client.
-- `server`: HTTP routes, validation, product use cases and email delivery.
-- `providers`: replaceable product-source adapter. Replace `FakeStoreProvider` without changing controllers or the UI.
-- `repositories/enquiryRepository`: JSON persistence at `server/data/enquiries.json`.
-- `services/enquiryService`: looks up the product, saves the enquiry, then attempts email delivery.
-- `services/emailService`: replaceable email boundary. Console mode works without credentials.
+## Project Structure
 
-## Enquiry storage
-Enquiries are saved in `server/data/enquiries.json` and survive backend restarts. Inspect them at `http://localhost:4000/api/enquiries`. This read endpoint is for local assessment only; protect it with authentication or remove it before public deployment. JSON storage is suitable for a single-process PoC, not concurrent production workloads.
+- **client:** Contains the React frontend, pages and components.
+- **server:** Handles API requests and backend operations.
+- **providers:** Fetches product information from the Fake Store API.
+- **repositories:** Stores enquiry information.
+- **services:** Handles enquiries and email functionality.
 
-## Featured products
-The first five products returned by the provider are used as the proof-of-concept featured set. Change `FEATURED_PRODUCT_IDS` in `server/.env` to select specific product IDs. The backend always returns at most five.
+## Enquiries
 
-## Assumptions and limitations
-See [DECISIONS.md](./DECISIONS.md). Email delivery is console-only unless SMTP is configured. Fake Store API metadata is demonstration data and is not curated commercial inventory.
+When a customer submits an enquiry, the details are saved in:
 
-## Tests
+`server/data/enquiries.json`
+
+You can view saved enquiries at:
+
+http://localhost:4000/api/enquiries
+
+By default, enquiries are logged in the backend console. To send emails, add your SMTP details to `server/.env` and set:
+
+`EMAIL_MODE=smtp`
+
+The enquiry viewing endpoint is intended only for local testing and should be protected before public deployment.
+
+## Featured Products
+
+The website displays five featured products by default.
+
+You can change the selected products by updating `FEATURED_PRODUCT_IDS` in `server/.env`.
+
+## Running Tests
+
+Run the following command:
+
 ```bash
 npm test
 ```
-Backend tests use mocked provider/email dependencies and do not require the external Fake Store API.
 
-## Production considerations
-Before production: add persistent product curation, rate limiting, request logging, observability, CSRF strategy if cookie auth is introduced, CAPTCHA/abuse controls on enquiries, secrets management, and a real transactional email provider. Deploy the API and static frontend as separate AWS-compatible services (for example ECS/Fargate + S3/CloudFront).
+The backend tests use mock data, so you don't need an external API connection to run them.
+
+## Notes
+
+This project uses the Fake Store API for sample product data. It is intended as a demonstration project.
+
+Before using it in production, security, database storage, email configuration and error logging should be improved.
+
+For more details about project decisions, see `DECISIONS.md`.
